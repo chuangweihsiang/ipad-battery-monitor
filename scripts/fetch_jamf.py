@@ -139,8 +139,14 @@ def iso(t):
 
 def classify(username: str, name: str):
     for key in (username, name):
-        key = (key or "").upper()
+        key = (key or "").strip().upper()
         for prefix, label, kind in CARTS:
+            # J01、J02：車別代號後面直接接格號
+            match = re.fullmatch(rf"{re.escape(prefix)}(\d+)", key)
+            if match:
+                return prefix, label, kind, int(match.group(1))
+
+            # 保留原專案支援的格式，例如 STU3-12
             if re.search(rf"(^|[-_]){re.escape(prefix)}[-_]", key):
                 m = re.search(r"-(\d+)\s*$", key)
                 return prefix, label, kind, (int(m.group(1)) if m else None)
